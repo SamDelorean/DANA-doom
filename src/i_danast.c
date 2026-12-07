@@ -41,7 +41,10 @@ static void clear(int16_t x, int16_t y, int16_t w, int16_t h)
 
 /* Draws a WAD patch at twice its size, top left at (x, y), offsets ignored.
  * In the Dana WAD each pixel byte holds the gray level in its top 2 bits. */
-static void patch2x(int16_t x, int16_t y, int16_t lump)
+/* tone < 0 keeps the patch's own grays; otherwise every opaque pixel is
+ * drawn in that gray. The small status digits need it: their pale top
+ * highlight turns white in 4 grays and a 0 reads as a U. */
+static void patch2x(int16_t x, int16_t y, int16_t lump, int16_t tone)
 {
 	const patch_t *patch = W_GetLumpByNum(lump);
 	int16_t width = patch->width;
@@ -55,7 +58,8 @@ static void patch2x(int16_t x, int16_t y, int16_t lump)
 			int16_t yy = y + column->topdelta * 2;
 			for (int16_t n = column->length; n; n--, yy += 2)
 			{
-				uint8_t v = *src++ >> 6;
+				uint8_t v = tone < 0 ? *src >> 6 : tone;
+				src++;
 				int16_t xx = x + col * 2;
 				pset(xx, yy, v); pset(xx + 1, yy, v);
 				pset(xx, yy + 1, v); pset(xx + 1, yy + 1, v);
@@ -73,7 +77,7 @@ static void bitmap(int16_t x, int16_t y, const unsigned char *src, int16_t w, in
 			pset(x + i, y + j, (src[j * (w / 4) + i / 4] >> (6 - ((i & 3) << 1))) & 3);
 }
 
-static int16_t tallnum[10], shortnum[10], graynum[10], keylumps[NUMCARDS];
+static int16_t tallnum[10], shortnum[10], keylumps[NUMCARDS];
 
 static void lumps(void)
 {
@@ -82,7 +86,6 @@ static void lumps(void)
 	{
 		strcpy(name, "STGANUM0"); name[7] = '0' + i; tallnum[i]  = W_GetNumForName(name);
 		strcpy(name, "STYSNUM0"); name[7] = '0' + i; shortnum[i] = W_GetNumForName(name);
-		strcpy(name, "STGNUM0");  name[6] = '0' + i; graynum[i]  = W_GetNumForName(name);
 	}
 	for (int16_t i = 0; i < NUMCARDS; i++)
 	{
@@ -106,7 +109,7 @@ static void bignum(int16_t box, int16_t value, boolean percent)
 	int16_t x = ST_BAND_CX - w / 2;
 	while (n--)
 	{
-		patch2x(x, y, tallnum[(int16_t)s[n]]);
+		patch2x(x, y, tallnum[(int16_t)s[n]], -1);
 		x += ST_BIG_CW;
 	}
 	if (percent)
@@ -114,12 +117,12 @@ static void bignum(int16_t box, int16_t value, boolean percent)
 }
 
 /* Small number right-aligned so that its last digit ends at xr. */
-static void smallnum(int16_t xr, int16_t y, int16_t value, const int16_t *font)
+static void smallnum(int16_t xr, int16_t y, int16_t value)
 {
 	clear(xr - 3 * ST_SMALL_CW, y, 3 * ST_SMALL_CW, ST_SMALL_H);
 	int16_t x = xr - ST_SMALL_CW;
 	do {
-		patch2x(x, y, font[value % 10]);
+		patch2x(x, y, shortnum[value % 10], 3);
 		value /= 10;
 		x -= ST_SMALL_CW;
 	} while (value);
@@ -164,7 +167,7 @@ void I_DrawStatus(void)
 	if (changed(SS_FACE, face))
 	{
 		clear(ST_FACE_X, ST_FACE_Y, ST_FACE_W, ST_FACE_H);
-		patch2x(ST_FACE_X, ST_FACE_Y, face);
+		patch2x(ST_FACE_X, ST_FACE_Y, face, -1);
 	}
 
 	/* Weapons 2-7: yellow (dark) when owned, gray otherwise. */
@@ -176,7 +179,7 @@ void I_DrawStatus(void)
 			int16_t x = ST_ARMS_X + (i % 3) * ST_ARMS_DX;
 			int16_t y = ST_ARMS_Y + (i / 3) * ST_ARMS_DY;
 			clear(x, y, ST_SMALL_CW, ST_SMALL_H);
-			patch2x(x, y, (owned ? shortnum : graynum)[i + 2]);
+			patch2x(x, y, shortnum[i + 2], owned ? 3 : 1);
 		}
 	}
 
@@ -188,7 +191,7 @@ void I_DrawStatus(void)
 			int16_t x = ST_KEYS_X + i * ST_KEYS_DX;
 			clear(x, ST_KEYS_Y, ST_KEY_W, ST_KEY_H);
 			if (has)
-				patch2x(x, ST_KEYS_Y, keylumps[i]);
+				patch2x(x, ST_KEYS_Y, keylumps[i], -1);
 		}
 	}
 
@@ -196,9 +199,9 @@ void I_DrawStatus(void)
 	{
 		int16_t y = ST_TABLE_Y + i * ST_TABLE_DY;
 		if (changed(SS_TABLE + 2 * i, p->ammo[i]))
-			smallnum(ST_TABLE_CUR_XR, y, p->ammo[i], shortnum);
+			smallnum(ST_TABLE_CUR_XR, y, p->ammo[i]);
 		if (changed(SS_TABLE + 2 * i + 1, p->maxammo[i]))
-			smallnum(ST_TABLE_MAX_XR, y, p->maxammo[i], shortnum);
+			smallnum(ST_TABLE_MAX_XR, y, p->maxammo[i]);
 	}
 }
 
