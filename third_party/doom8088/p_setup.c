@@ -395,7 +395,14 @@ static void P_LoadSideDefs (int16_t lump)
 
     for (i = 0; i < numsides; i++)
     {
+#if defined DANA_DOOM
+        // DANA-doom: 7-byte records, see P_LoadLineDefs
+        union { mapsidedef_t m; int16_t align; } rec;
+        memcpy(&rec.m, data + i, sizeof(mapsidedef_t));
+        const mapsidedef_t __far* msd = &rec.m;
+#else
         const mapsidedef_t __far* msd = data + i;
+#endif
         side_t __far* sd = _g_sides + i;
 
         sd->textureoffset = msd->textureoffset;
