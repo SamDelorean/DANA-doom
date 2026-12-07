@@ -50,6 +50,9 @@
 
 // Called by main loop.
 void ST_Ticker(void);
+#if defined DANA_DOOM
+int16_t ST_FaceLump(void);
+#endif
 
 void ST_initPalette(void);
 void ST_doPaletteStuff(void);

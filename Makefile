@@ -20,7 +20,7 @@ BASEFLAGS := -m68000 -mstrict-align -fno-store-merging -fno-expensive-optimizati
              -ffunction-sections -fdata-sections -fomit-frame-pointer -std=gnu99 \
              -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -D__NO_CTYPE
 # Doom8088 build options, as for its 4-color CGA version; the sky is light gray.
-DOOMDEFS := -DFLAT_SPAN -DFLAT_NUKAGE1_COLOR=65 -DFLAT_SKY_COLOR=0x55 \
+DOOMDEFS := -DDANA_DOOM -DVIEWWINDOWHEIGHT=160 -DFLAT_SPAN -DFLAT_NUKAGE1_COLOR=65 -DFLAT_SKY_COLOR=0x55 \
             -DWAD_FILE=\"DOOMDANA.WAD\" -DNR_OF_COLORS=4 -DC_ONLY \
             $(if $(filter 1,$(TIMEDEMO)),-DTIMEDEMO) $(if $(filter 0,$(SOUND)),-DNOSOUND)
 CFLAGS  := $(BASEFLAGS) -O2 -Isrc -I$(DOOM) $(DOOMDEFS)
@@ -31,7 +31,7 @@ ENGINE := am_map d_items d_main f_finale f_lib g_game hu_stuff i_audio info m_ch
           p_maputl p_mobj p_plats p_pspr p_setup p_sight p_spec p_switch p_telept \
           p_tick p_user r_data r_draw r_plane r_sky r_things s_sound sounds st_pal \
           st_stuff tables v_video w_wad wi_lib wi_stuff z_bmallo z_zone
-PLATFORM := i_dana i_danav dana_hw sdcard panel libc libgcc
+PLATFORM := i_dana i_danav i_danast dana_hw sdcard panel libc libgcc
 OBJS := build/start.o $(PLATFORM:%=build/%.o) $(ENGINE:%=build/doom/%.o)
 
 all: build/dana-doom.bin

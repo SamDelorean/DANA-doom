@@ -4,9 +4,9 @@ Doom for the AlphaSmart Dana, running without Palm OS: it boots like EmuTOS
 and [DANAboy](https://github.com/SamDelorean/DANAboy) (Palm OS -> DanaRun ->
 takeover). The game engine is
 [Doom8088: Motorola 68000 Edition](https://github.com/FrenkelS/Doom8088ST) by
-Frenkel Smeijers, unmodified, in [`third_party/doom8088`](third_party/doom8088).
-DANA-doom provides the Dana platform code: LCD, keyboard, touch, SD card,
-sound and the 35 Hz clock.
+Frenkel Smeijers, in [`third_party/doom8088`](third_party/doom8088) with a few
+small changes listed there. DANA-doom provides the Dana platform code: LCD,
+keyboard, SD card, sound, the 35 Hz clock and the status display.
 
 **Status: first port, not yet tested on a physical Dana.**
 
@@ -17,11 +17,16 @@ LCD 560x160, 4 grays, in three bands like DANAboy:
 
 | Band | Pixels | Content |
 | --- | --- | --- |
-| Left | x 0-159 | Title and touch D-pad (move and turn) |
-| Centre | x 160-399 | Doom8088's screen, 240x160: 3D view 240x128 (60 columns, 4 pixels each) and status bar 240x32 |
-| Right | x 400-559 | Key reminder and touch USE / FIRE buttons |
+| Left | x 0-159 | Ammo of the current weapon, health and armor |
+| Centre | x 160-399 | 3D view at full height, 240x160 (120 columns, 2 pixels each); menus and intermissions |
+| Right | x 400-559 | Face, owned weapons (2-7), keys and the ammo table |
+
+The status figures are Doom's own status bar graphics, drawn at twice their
+size. The pen is not used: the game is played with the keyboard.
 
 ## Keyboard
+The classic PC Doom keys:
+
 | Action | Keys |
 | --- | --- |
 | Walk and turn | Arrow keys |
@@ -30,6 +35,7 @@ LCD 560x160, 4 grays, in three bands like DANAboy:
 | Strafe | Alt + arrows, or `,` and `.` |
 | Run | Shift |
 | Automap | Tab (`-` and `=` zoom) |
+| Pick a weapon | `1` to `7` |
 | Weapon down / up | `[` and `]` |
 | Menu | Esc |
 

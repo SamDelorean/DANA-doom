@@ -274,6 +274,22 @@ void G_BuildTiccmd(void)
         netcmd.buttons |= BT_USE;
     }
 
+#if defined DANA_DOOM
+    newweapon = wp_nochange;
+    for (int16_t k = 0; k < 7; k++)
+    {
+        if (gamekeydown[KEYD_WEAPON1 + k])
+        {
+            newweapon = (weapontype_t)k;
+            // PC Doom: 1 picks the chainsaw when it is owned and not ready
+            if (k == wp_fist && _g_player.weaponowned[wp_chainsaw] && _g_player.readyweapon != wp_chainsaw)
+                newweapon = wp_chainsaw;
+        }
+    }
+    if (newweapon != wp_nochange)
+        ;
+    else
+#endif
     if(gamekeydown[key_weapon_up])
         newweapon = P_WeaponCycleUp(&_g_player);
     else if(gamekeydown[key_weapon_down])

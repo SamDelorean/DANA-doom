@@ -67,6 +67,9 @@ void I_InitGraphics(void);
 
 void I_FinishUpdate(void);
 void I_FinishViewWindow(void);
+#if defined DANA_DOOM
+void I_DrawStatus(void);
+#endif
 
 void I_ReloadPalette(void);
 void I_SetPalette(int8_t pal);

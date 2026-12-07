@@ -35,6 +35,9 @@ void I_ReloadPalette(void);
 void I_SetPalette(int8_t pal);
 void I_FinishUpdate(void);
 void I_FinishViewWindow(void);
+#if defined DANA_DOOM
+void I_DrawStatus(void);
+#endif
 
 
 void R_DrawColumnSprite(const draw_column_vars_t *dcvars);

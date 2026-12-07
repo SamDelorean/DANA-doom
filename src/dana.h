@@ -40,13 +40,5 @@ void dana_frame_done(void);                 /* after each I_FinishUpdate */
 void panel_draw(uint8_t *fb);               /* side bands (panel.c) */
 void panel_message(uint8_t *fb, const char *text);  /* one line, left band bottom */
 
-/* Touch areas (pixels), shared with panel.c. */
-#define DPAD_CX 80
-#define DPAD_CY 106
-#define DPAD_R  44
-#define BTN_R   26
-#define BTN_USE_CX  440
-#define BTN_USE_CY  124
-#define BTN_FIRE_CX 508
-#define BTN_FIRE_CY 108
+void status_invalidate(void);               /* i_danast.c: redraw all */
 #endif

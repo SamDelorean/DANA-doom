@@ -525,8 +525,15 @@ static const fixed_t PROJECTION = (VIEWWINDOWWIDTH / 2L) << FRACBITS;
 static const uint16_t PSPRITESCALE  = FRACUNIT * VIEWWINDOWWIDTH / SCREENWIDTH_VGA;
 static const fixed_t  PSPRITEISCALE = FRACUNIT * SCREENWIDTH_VGA / VIEWWINDOWWIDTH; // = FixedReciprocal(PSPRITESCALE)
 
+#if defined DANA_DOOM
+// DANA-doom: the view may be as tall as the screen; keep the weapon at the
+// screen's own vertical scale (160 / 200), which is what 128 * 5 / 4 gave.
+static const uint16_t PSPRITEYSCALE = FRACUNIT * SCREENHEIGHT / SCREENHEIGHT_VGA;
+static const uint16_t PSPRITEYFRACSTEP = (FRACUNIT * SCREENHEIGHT_VGA / SCREENHEIGHT) >> COLEXTRABITS;
+#else
 static const uint16_t PSPRITEYSCALE = FRACUNIT * (VIEWWINDOWHEIGHT * 5 / 4) / SCREENHEIGHT_VGA;
 static const uint16_t PSPRITEYFRACSTEP = (FRACUNIT * SCREENHEIGHT_VGA / (VIEWWINDOWHEIGHT * 5 / 4)) >> COLEXTRABITS; // = FixedReciprocal(PSPRITEYSCALE) >> COLEXTRABITS
+#endif
 
 static const angle16_t clipangle = 0x2008; // = xtoviewangleTable[0]
 

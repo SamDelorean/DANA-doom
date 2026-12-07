@@ -1,6 +1,6 @@
 /*
- * panel.c - the side bands of the screen (title, touch D-pad, key reminder,
- * USE and FIRE buttons) and the status messages in the left band.
+ * panel.c - the side bands of the screen (boxes and labels of the status
+ * display) and the status messages in the left band.
  * The bitmaps come from tools/genpanel.py (src/panel_assets.h).
  *
  * Copyright (C) 2026 DANA-doom. GPLv3 or later (see COPYING).
@@ -25,6 +25,7 @@ void panel_draw(uint8_t *fb)
     blit(fb, RIGHT_BAND_X, 0, panel_right, PANEL_W, PANEL_H);
     for (y = 0; y < PANEL_H; y++)           /* Doom's band: black until it draws */
         memset(fb + y * DANA_FB_STRIDE + DOOM_BAND_X / 4, 0xff, 240 / 4);
+    status_invalidate();
 }
 
 void panel_message(uint8_t *fb, const char *text)

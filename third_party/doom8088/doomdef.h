@@ -183,7 +183,13 @@ typedef enum {
 #define KEYD_BRACKET_RIGHT 14
 #define KEYD_STRAFE        15
 
+#if defined DANA_DOOM
+// DANA-doom: number keys 1-7 select a weapon, as in PC Doom
+#define KEYD_WEAPON1       16
+#define NUMKEYS   23
+#else
 #define NUMKEYS   16
+#endif
 
 //
 // Player friction is variable, based on controlling

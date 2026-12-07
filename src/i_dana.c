@@ -15,8 +15,8 @@
  *  GNU General Public License for more details.
  *
  * DESCRIPTION:
- *      System code for the AlphaSmart Dana without Palm OS: keyboard and
- *      touch, sound effects through PWM1, the 35 Hz clock, memory, the
+ *      System code for the AlphaSmart Dana without Palm OS: keyboard,
+ *      sound effects through PWM1, the 35 Hz clock, memory, the
  *      WAD file from the SD card, errors and the entry point.
  *      Structure taken from i_ast.c and i_mac.c of Doom8088: Motorola
  *      68000 Edition (https://github.com/FrenkelS/Doom8088ST, GPLv2+).
@@ -86,12 +86,13 @@ void dana_frame_done(void)
 
 //**************************************************************************************
 //
-// Keyboard and touch
+// Keyboard
 //
 // Physical Dana key codes from bios/dana_keymap.h of EmuTOS (branch `dana` of
 // davidgiven/emutos, GPLv2+). The controls follow Doom8088: Ctrl fires,
-// Space or Enter uses, Alt strafes, Shift runs, Tab shows the map and Esc
-// opens the menu. Letters are passed on for cheats and the menu.
+// Space or Enter uses, Alt strafes, Shift runs, Tab shows the map, Esc
+// opens the menu and 1-7 pick a weapon, as in PC Doom. Letters are passed
+// on for cheats and the menu. The pen is not used.
 //
 
 #define KEY_NONE 0xff
@@ -126,6 +127,13 @@ static uint8_t doomkey(uint8_t code)
 		case 0x47: return KEYD_PLUS;        // =
 		case 0x04: return KEYD_BRACKET_LEFT;
 		case 0x07: return KEYD_BRACKET_RIGHT;
+		case 0x5b: return KEYD_WEAPON1 + 0; // 1 fist / chainsaw
+		case 0x5c: return KEYD_WEAPON1 + 1; // 2 pistol
+		case 0x5d: return KEYD_WEAPON1 + 2; // 3 shotgun
+		case 0x5a: return KEYD_WEAPON1 + 3; // 4 chaingun
+		case 0x4a: return KEYD_WEAPON1 + 4; // 5 rocket launcher
+		case 0x48: return KEYD_WEAPON1 + 5; // 6 plasma rifle
+		case 0x58: return KEYD_WEAPON1 + 6; // 7 BFG 9000
 	}
 
 	for (size_t i = 0; i < sizeof(letters) / sizeof(letters[0]); i++)
@@ -133,49 +141,6 @@ static uint8_t doomkey(uint8_t code)
 			return letters[i][1];
 
 	return KEY_NONE;
-}
-
-
-static int iabs(int v)
-{
-	return v < 0 ? -v : v;
-}
-
-
-// Touch: D-pad on the left band, USE and FIRE on the right band.
-// Returns up to 2 Doom keys held by the pen.
-static int16_t touchkeys(const hw_input *in, uint8_t *out)
-{
-	if (!in->touching)
-		return 0;
-
-	int dx = in->tx - DPAD_CX;
-	int dy = in->ty - DPAD_CY;
-	int16_t n = 0;
-	if (iabs(dx) <= DPAD_R && iabs(dy) <= DPAD_R)
-	{
-		if (dx >  10) out[n++] = KEYD_RIGHT;
-		if (dx < -10) out[n++] = KEYD_LEFT;
-		if (dy >  10 && n < 2) out[n++] = KEYD_DOWN;
-		if (dy < -10 && n < 2) out[n++] = KEYD_UP;
-		return n;
-	}
-
-	dx = in->tx - BTN_USE_CX; dy = in->ty - BTN_USE_CY;
-	if (dx * dx + dy * dy <= (BTN_R + 4) * (BTN_R + 4))
-	{
-		out[0] = KEYD_A;
-		return 1;
-	}
-
-	dx = in->tx - BTN_FIRE_CX; dy = in->ty - BTN_FIRE_CY;
-	if (dx * dx + dy * dy <= (BTN_R + 4) * (BTN_R + 4))
-	{
-		out[0] = KEYD_B;
-		return 1;
-	}
-
-	return 0;
 }
 
 
@@ -224,12 +189,6 @@ void I_StartTic(void)
 		if (k != KEY_NONE && !contains(now, n, k) && n < MAXHELD)
 			now[n++] = k;
 	}
-
-	uint8_t t[2];
-	int16_t nt = touchkeys(&in, t);
-	for (int16_t i = 0; i < nt; i++)
-		if (!contains(now, n, t[i]) && n < MAXHELD)
-			now[n++] = t[i];
 
 	for (int16_t i = 0; i < numheld; i++)
 		if (!contains(now, n, heldkeys[i]))

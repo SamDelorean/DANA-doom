@@ -89,7 +89,7 @@ static void I_DrawBuffer(uint8_t __far* buffer)
 {
 	uint8_t __far* src = buffer;
 	uint8_t __far* dst = videomemory;
-	int16_t lines = drawStatusBar ? SCREENHEIGHT : SCREENHEIGHT - ST_HEIGHT;
+	int16_t lines = (drawStatusBar || VIEWWINDOWHEIGHT == SCREENHEIGHT) ? SCREENHEIGHT : SCREENHEIGHT - ST_HEIGHT;
 
 	for (int16_t y = 0; y < lines; y++)
 	{
@@ -302,7 +302,7 @@ void R_DrawFuzzColumn(const draw_column_vars_t *dcvars)
 
 void V_ClearViewWindow(void)
 {
-	_fmemset(_s_screen, 0, VIEWWINDOWWIDTH * (SCREENHEIGHT - ST_HEIGHT));
+	_fmemset(_s_screen, 0, VIEWWINDOWWIDTH * VIEWWINDOWHEIGHT);
 }
 
 

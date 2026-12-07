@@ -531,6 +531,14 @@ static void ST_updateWidgets(void)
     ST_updateFaceWidget();
 }
 
+#if defined DANA_DOOM
+// DANA-doom: the face lump, for the status shown in the side bands
+int16_t ST_FaceLump(void)
+{
+  return faces[st_faceindex];
+}
+#endif
+
 void ST_Ticker(void)
 {
   st_randomnumber = M_Random();

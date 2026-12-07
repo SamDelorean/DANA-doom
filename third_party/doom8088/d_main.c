@@ -189,7 +189,11 @@ static void D_Display (void)
             AM_Drawer();
 
         ST_doPaletteStuff();  // Do red-/gold-shifts from damage/items
+#if VIEWWINDOWHEIGHT < SCREENHEIGHT
         ST_Drawer();
+#else
+        I_DrawStatus();       // DANA-doom: status goes to the side bands
+#endif
 
         HU_Drawer();
     }
