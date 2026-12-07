@@ -21,5 +21,6 @@ so the other platforms build as before:
   bar is not drawn over it; `I_DrawStatus()` (in `src/i_danast.c`) shows the
   status in the side bands instead.
 - `st_stuff.c`, `st_stuff.h`: `ST_FaceLump()` returns the face to show.
-- `p_setup.c`: the linedef vertices are copied member by member; GCC 13
-  copied the packed `vertex16_t` with long moves (address error on a 68000).
+- `p_setup.c`: each 15-byte linedef record is copied to an aligned buffer
+  before use; GCC 13 reads the `vertex16_t` inside the packed struct with
+  word moves, an address error on a 68000 at odd addresses.

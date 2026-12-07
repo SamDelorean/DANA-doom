@@ -321,26 +321,28 @@ static void P_LoadLineDefs (int16_t lump)
 	for (i = 0; i < _g_numlines; i++)
 	{
 #if defined DANA_DOOM
-		// DANA-doom: copy member by member; GCC 13 copies the packed
-		// vertex16_t with long moves, which fault at odd addresses on a 68000.
-		_g_lines[i].v1.x            = lines[i].v1.x;
-		_g_lines[i].v1.y            = lines[i].v1.y;
-		_g_lines[i].v2.x            = lines[i].v2.x;
-		_g_lines[i].v2.y            = lines[i].v2.y;
+		// DANA-doom: the 15-byte records are at odd addresses every other
+		// line, and GCC 13 reads the vertex16_t inside the packed struct
+		// with word moves (address error on a 68000). Copy each record to
+		// an aligned buffer first.
+		union { packed_line_t l; int16_t align; } rec;
+		memcpy(&rec.l, &lines[i], sizeof(packed_line_t));
+#define LINE rec.l
 #else
-		_g_lines[i].v1              = lines[i].v1;
-		_g_lines[i].v2              = lines[i].v2;
+#define LINE lines[i]
 #endif
-		_g_lines[i].dx              = lines[i].v2.x - lines[i].v1.x; // for side checking.
-		_g_lines[i].dy              = lines[i].v2.y - lines[i].v1.y; // for side checking.
-		_g_lines[i].sidenum[0]      = lines[i].frontsidenum;
-		_g_lines[i].sidenum[1]      = lines[i].backsidenum;
-		_g_lines[i].bbox[BOXTOP]    = lines[i].v1.y < lines[i].v2.y ? lines[i].v2.y : lines[i].v1.y; // Line bounding box.
-		_g_lines[i].bbox[BOXBOTTOM] = lines[i].v1.y < lines[i].v2.y ? lines[i].v1.y : lines[i].v2.y; // Line bounding box.
-		_g_lines[i].bbox[BOXLEFT]   = lines[i].v1.x < lines[i].v2.x ? lines[i].v1.x : lines[i].v2.x; // Line bounding box.
-		_g_lines[i].bbox[BOXRIGHT]  = lines[i].v1.x < lines[i].v2.x ? lines[i].v2.x : lines[i].v1.x; // Line bounding box.
-		_g_lines[i].tag             = lines[i].tag;
-		_g_lines[i].flags           = lines[i].flags;
+		_g_lines[i].v1              = LINE.v1;
+		_g_lines[i].v2              = LINE.v2;
+		_g_lines[i].dx              = LINE.v2.x - LINE.v1.x; // for side checking.
+		_g_lines[i].dy              = LINE.v2.y - LINE.v1.y; // for side checking.
+		_g_lines[i].sidenum[0]      = LINE.frontsidenum;
+		_g_lines[i].sidenum[1]      = LINE.backsidenum;
+		_g_lines[i].bbox[BOXTOP]    = LINE.v1.y < LINE.v2.y ? LINE.v2.y : LINE.v1.y; // Line bounding box.
+		_g_lines[i].bbox[BOXBOTTOM] = LINE.v1.y < LINE.v2.y ? LINE.v1.y : LINE.v2.y; // Line bounding box.
+		_g_lines[i].bbox[BOXLEFT]   = LINE.v1.x < LINE.v2.x ? LINE.v1.x : LINE.v2.x; // Line bounding box.
+		_g_lines[i].bbox[BOXRIGHT]  = LINE.v1.x < LINE.v2.x ? LINE.v2.x : LINE.v1.x; // Line bounding box.
+		_g_lines[i].tag             = LINE.tag;
+		_g_lines[i].flags           = LINE.flags;
 
 		// To aid move clipping.
 		if (_g_lines[i].dx == 0)
@@ -355,7 +357,8 @@ static void P_LoadLineDefs (int16_t lump)
 		_g_lines[i].validcount   = 0;
 		_g_lines[i].r_validcount = 0;
 		_g_lines[i].r_flags      = 0;
-		_g_lines[i].special      = lines[i].const_special;
+		_g_lines[i].special      = LINE.const_special;
+#undef LINE
 	}
 
 	Z_Free(lines);
