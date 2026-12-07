@@ -320,8 +320,17 @@ static void P_LoadLineDefs (int16_t lump)
 
 	for (i = 0; i < _g_numlines; i++)
 	{
+#if defined DANA_DOOM
+		// DANA-doom: copy member by member; GCC 13 copies the packed
+		// vertex16_t with long moves, which fault at odd addresses on a 68000.
+		_g_lines[i].v1.x            = lines[i].v1.x;
+		_g_lines[i].v1.y            = lines[i].v1.y;
+		_g_lines[i].v2.x            = lines[i].v2.x;
+		_g_lines[i].v2.y            = lines[i].v2.y;
+#else
 		_g_lines[i].v1              = lines[i].v1;
 		_g_lines[i].v2              = lines[i].v2;
+#endif
 		_g_lines[i].dx              = lines[i].v2.x - lines[i].v1.x; // for side checking.
 		_g_lines[i].dy              = lines[i].v2.y - lines[i].v1.y; // for side checking.
 		_g_lines[i].sidenum[0]      = lines[i].frontsidenum;
