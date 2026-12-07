@@ -366,7 +366,10 @@ void I_InitTimer(void)
 
 uint8_t __far* I_ZoneBase(uint32_t *heapSize)
 {
+	// The RAM still holds what Palm OS left there, and some engine code
+	// (e.g. the sound channels of S_Init) expects zeroed allocations.
 	*heapSize = ZONE_END - ZONE_START;
+	memset((void *)ZONE_START, 0, ZONE_END - ZONE_START);
 	return (uint8_t *)ZONE_START;
 }
 
