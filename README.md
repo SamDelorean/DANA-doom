@@ -8,7 +8,9 @@ Frenkel Smeijers, in [`third_party/doom8088`](third_party/doom8088) with a few
 small changes listed there. DANA-doom provides the Dana platform code: LCD,
 keyboard, SD card, sound, the 35 Hz clock and the status display.
 
-**Status: first port, not yet tested on a physical Dana.**
+**Status: first port. In the `dana-diag` emulator E1M1 is playable at about
+14 FPS, with sound; not yet tested on a physical Dana.** See
+[docs/HANDOFF.md](docs/HANDOFF.md).
 
 ![Screen](docs/screen_3x.png)
 
