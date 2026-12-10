@@ -40,10 +40,10 @@ static void clear(int16_t x, int16_t y, int16_t w, int16_t h)
 }
 
 /* Draws a WAD patch at twice its size, top left at (x, y), offsets ignored.
- * In the Dana WAD each pixel byte holds the gray level in its top 2 bits. */
-/* tone < 0 keeps the patch's own grays; otherwise every opaque pixel is
- * drawn in that gray. The small status digits need it: their pale top
- * highlight turns white in 4 grays and a 0 reads as a U. */
+ * In the Dana WAD each pixel byte holds the gray level in its top 2 bits.
+ * tone < 0 keeps the patch's own grays. Otherwise only the lightest
+ * pixels (the glyph) are drawn, in that gray: the small status digits are
+ * light on a dark drop shadow, which in 4 grays turns them into blocks. */
 static void patch2x(int16_t x, int16_t y, int16_t lump, int16_t tone)
 {
 	const patch_t *patch = W_GetLumpByNum(lump);
@@ -58,9 +58,14 @@ static void patch2x(int16_t x, int16_t y, int16_t lump, int16_t tone)
 			int16_t yy = y + column->topdelta * 2;
 			for (int16_t n = column->length; n; n--, yy += 2)
 			{
-				uint8_t v = tone < 0 ? *src >> 6 : tone;
-				src++;
+				uint8_t v = *src++ >> 6;
 				int16_t xx = x + col * 2;
+				if (tone >= 0)
+				{
+					if (v)
+						continue;
+					v = tone;
+				}
 				pset(xx, yy, v); pset(xx + 1, yy, v);
 				pset(xx, yy + 1, v); pset(xx + 1, yy + 1, v);
 			}
