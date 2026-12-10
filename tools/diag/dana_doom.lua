@@ -42,8 +42,11 @@ local names={}
 for n,_ in pairs(keys)do names[#names+1]=n end
 table.sort(names)
 say("KEYNAMES "..table.concat(names,","))
+-- Case-insensitive: dana-diag calls it "Left ctrl".
 local function findkey(...)
- for _,n in ipairs({...})do if keys[n] then return n end end
+ for _,want in ipairs({...})do
+  for n,_ in pairs(keys)do if n:lower()==want:lower() then return n end end
+ end
  return nil
 end
 local function hold(at,name,len)
