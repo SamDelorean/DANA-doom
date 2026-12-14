@@ -58,6 +58,13 @@ no light diminishing.
    to `/PALM/LAUNCHER/`. Or `make sd DANA_EMU=../DANA-emu WAD=DOOMDANA.WAD`.
 4. On the Dana, open DanaRun from the Palm OS launcher. To quit, reset the Dana.
 
+## Author
+DANA-doom is a project by Samuel Corona ([samuelcorona.ing](https://samuelcorona.ing/en/index.html),
+GitHub [@SamDelorean](https://github.com/SamDelorean)). Its background and
+development are described in the article
+[DANA-doom: Doom on an AlphaSmart Dana](https://samuelcorona.ing/en/dana-doom.html)
+([Spanish version](https://samuelcorona.ing/dana-doom.html)).
+
 ## Licence
 GPL version 3 or later ([COPYING](COPYING)). The Doom8088 engine is GPL
 version 2 or later ([third_party/doom8088/LICENSE](third_party/doom8088/LICENSE));
